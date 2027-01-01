@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E6B4F" />
+  <title>PB Wallet — People's Bank Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="desktop-backdrop">
+    <div class="phone-frame" id="phoneFrame">
+      <!-- Simulated Android Status Bar (visible on desktop preview) -->
+      <div class="status-bar">
+        <span class="status-time" id="statusTime">12:58</span>
+        <div class="status-icons">
+          <span>5G</span>
+          <span class="battery-pill"></span>
+        </div>
+      </div>
+
+      <!-- Main Scrollable Content -->
+      <main class="app-content" id="appContent">
+        <!-- HOME TAB -->
+        <section class="tab-view active" id="tab-home">
+          <header class="app-header">
+            <div>
+              <h1 class="app-title">PB Wallet</h1>
+              <p class="app-subtitle" id="headerMonth">People's Bank</p>
+            </div>
+            <div class="header-actions">
+              <button class="theme-btn" id="themeToggleBtn" title="Toggle Dark / Light Mode" aria-label="Toggle Dark Mode">
+                <svg id="themeIconSvg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </button>
+              <button class="status-pill" id="modeBadge" title="Toggle SMS Auto-Track">
+                <span class="pill-dot"></span>
+                <span id="modeBadgeText">SMS ON</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Balance Card -->
+          <div class="balance-card">
+            <div class="balance-card-top">
+              <span class="balance-label">Bank Balance (Thiyana Salli)</span>
+              <span class="balance-source-badge" id="balanceSourceBadge">Calculated</span>
+            </div>
+            <div class="balance-amount" id="displayBalance">Rs. 0.00</div>
+            <div class="balance-sub" id="balanceSubtitle">Opening (Rs. 0.00) + Income − Expense</div>
+            <div class="balance-total-strip" id="balanceTotalStrip">
+              <div class="strip-col">
+                <span class="strip-label">Enna Thiyana (Naya)</span>
+                <strong class="strip-val strip-pending" id="stripPendingIn">+Rs. 0.00</strong>
+              </div>
+              <div class="strip-divider"></div>
+              <div class="strip-col strip-right">
+                <span class="strip-label">Total Wallet (Bank + Naya)</span>
+                <strong class="strip-val strip-total" id="stripTotalWallet">Rs. 0.00</strong>
+              </div>
+            </div>
+            <button type="button" id="btnFixLoanExpenses" style="display:none; margin-top:8px; width:100%; border:1px solid rgba(255,224,130,0.65); background:rgba(255,224,130,0.18); color:#FFE082; border-radius:10px; padding:7px 10px; font-size:11.5px; font-weight:700; cursor:pointer;">
+              Tap to fix: Remove auto-deducted Naya expenses
+            </button>
+            <div class="balance-actions">
+              <button class="btn-white" id="btnQuickIncome">
+                <span class="btn-icon">+</span> Income
+              </button>
+              <button class="btn-gold" id="btnQuickExpense">
+                <span class="btn-icon">−</span> Expense
+              </button>
+            </div>
+          </div>
+
+          <!-- Month Income / Expense Row -->
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-head income-color">
+                <span class="arrow-badge income-bg">↓</span>
+                <span>Month Income<br /><small>(Adayama)</small></span>
+              </div>
+              <div class="stat-value income-color" id="monthIncome">Rs. 0.00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-head expense-color">
+                <span class="arrow-badge expense-bg">↑</span>
+                <span>Month Expense<br /><small>(Viyadama)</small></span>
+              </div>
+              <div class="stat-value expense-color" id="monthExpense">Rs. 0.00</div>
+            </div>
+          </div>
+
+          <!-- Naya / Loans Summary Card -->
+          <div class="card loan-home-wrap" id="homeLoanCard">
+            <div class="loan-home-top">
+              <div class="sms-sync-left">
+                <div class="loan-icon-circle">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+                </div>
+                <div>
+                  <div class="card-title-sm">Enna Thiyana Naya (Pending)</div>
+                  <div class="loan-home-amt" id="homeLoanPendingAmt">Rs. 0.00</div>
+                  <div class="card-desc" id="homeLoanMeta">Thawama awith naha • Mage Wallet eke kotasak</div>
+                </div>
+              </div>
+              <button class="btn-outline-sm loan-btn" id="btnHomeAddLoan">+ Naya</button>
+            </div>
+            <div class="home-loan-mini-list" id="homeLoanMiniList"></div>
+          </div>
+
+          <!-- SMS Test / Simulator Card -->
+          <div class="card sms-sync-card">
+            <div class="sms-sync-left">
+              <div class="sms-icon-circle">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
+              </div>
+              <div>
+                <div class="card-title-sm">People's Bank SMS Tester</div>
+                <div class="card-desc">Web app eke test karanna bank SMS ekak paste karanna</div>
+              </div>
+            </div>
+            <button class="btn-outline-sm" id="btnOpenSmsModal">Paste SMS</button>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="section-header">
+            <h2 class="section-title">Recent Transactions</h2>
+            <button class="btn-text" id="btnSeeAll" style="display:none;">See all</button>
+          </div>
+
+          <div id="homeTxList" class="tx-list"></div>
+        </section>
+
+        <!-- HISTORY TAB -->
+        <section class="tab-view" id="tab-history">
+          <div class="tab-top-pad">
+            <h1 class="app-title">Transactions History</h1>
+            <p class="app-subtitle" id="historyCountLine">0 items • Net: Rs. 0.00</p>
+          </div>
+
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="historySearch" placeholder="Search note, category, SMS..." />
+            <button class="search-clear" id="historySearchClear" style="display:none;">✕</button>
+          </div>
+
+          <div class="chip-row" id="historyFilterChips">
+            <button class="chip active" data-filter="ALL">All</button>
+            <button class="chip" data-filter="INCOME">Income</button>
+            <button class="chip" data-filter="EXPENSE">Expense</button>
+            <button class="chip" data-filter="SMS">SMS Auto</button>
+            <button class="chip" data-filter="MANUAL">Manual</button>
+          </div>
+
+          <div id="historyTxList" class="tx-list"></div>
+        </section>
+
+        <!-- LOANS / NAYA TAB -->
+        <section class="tab-view" id="tab-loans">
+          <div class="tab-top-pad">
+            <h1 class="app-title">Naya / Loans</h1>
+            <p class="app-subtitle">Kattiyata dunna & gaththa naya track karanna</p>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-head loan-color">
+                <span class="arrow-badge loan-bg">→</span>
+                <span>To Receive<br /><small>(Labenna)</small></span>
+              </div>
+              <div class="stat-value loan-color" id="loanTotalReceivable">Rs. 0.00</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-head expense-color">
+                <span class="arrow-badge expense-bg">←</span>
+                <span>To Pay<br /><small>(Gewanna)</small></span>
+              </div>
+              <div class="stat-value expense-color" id="loanTotalPayable">Rs. 0.00</div>
+            </div>
+          </div>
+
+          <button class="btn-primary-sm loan-add-full" id="btnTabAddLoan">+ Add Naya (Loan)</button>
+
+          <div class="chip-row" id="loanFilterChips">
+            <button class="chip active" data-loan-filter="PENDING">Pending</button>
+            <button class="chip" data-loan-filter="GIVEN">Naya Dunna</button>
+            <button class="chip" data-loan-filter="BORROWED">Gaththa</button>
+            <button class="chip" data-loan-filter="SETTLED">Settled</button>
+            <button class="chip" data-loan-filter="ALL">All</button>
+          </div>
+
+          <div id="loansList" class="tx-list"></div>
+        </section>
+
+        <!-- SUMMARY & SETTINGS TAB -->
+        <section class="tab-view" id="tab-settings">
+          <div class="tab-top-pad">
+            <h1 class="app-title">Summary & Settings</h1>
+            <p class="app-subtitle">Mase income/expense & People's Bank SMS settings</p>
+          </div>
+
+          <!-- Monthly Net Summary -->
+          <div class="card settings-card">
+            <h3 class="card-title">This Month Summary</h3>
+            <div class="kv-row">
+              <span>Income (Adayama)</span>
+              <strong class="income-color" id="sumMonthIncome">Rs. 0.00</strong>
+            </div>
+            <div class="kv-row">
+              <span>Expense (Viyadama)</span>
+              <strong class="expense-color" id="sumMonthExpense">Rs. 0.00</strong>
+            </div>
+            <div class="mini-label">Income vs Expense Ratio</div>
+            <div class="progress-track ratio-track">
+              <div class="progress-fill income-fill" id="ratioFill" style="width: 50%;"></div>
+            </div>
+            <div class="kv-row net-row">
+              <strong>Net Savings (Ithuruwa)</strong>
+              <strong id="sumMonthNet">Rs. 0.00</strong>
+            </div>
+          </div>
+
+          <!-- Category Breakdown -->
+          <div class="card settings-card">
+            <h3 class="card-title">Spending by Category</h3>
+            <div id="categoryBreakdownList" class="cat-list"></div>
+          </div>
+
+          <!-- Bank SMS Settings -->
+          <div class="card settings-card">
+            <h3 class="card-title">People's Bank SMS Settings</h3>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Auto-add incoming bank SMS</div>
+                <div class="setting-desc">Android APK eke auto add wenawa</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleAutoSms" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Use latest SMS bank balance</div>
+                <div class="setting-desc">SMS eke Avail Bal eka main balance karanna</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="togglePreferSmsBalance" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Dark Mode</div>
+                <div class="setting-desc">UI eke light / dark theme maru karanna</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleDarkMode" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Opening Balance (Mulaka Salli)</div>
+                <div class="setting-desc primary-text" id="openingBalanceDisplay">Rs. 0.00</div>
+              </div>
+              <button class="btn-outline-sm" id="btnEditOpening">Set</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Bank SMS Sender IDs</div>
+                <div class="setting-desc" id="sendersDisplay">PEOPLES,PB,PBL,PBANK,PEOPLESBANK</div>
+              </div>
+              <button class="btn-outline-sm" id="btnEditSenders">Edit</button>
+            </div>
+
+            <div class="btn-pair">
+              <button class="btn-primary-sm" id="btnLoadSamples">Load Sample Data</button>
+              <button class="btn-outline-sm" id="btnTestSmsSettings">Test SMS Parser</button>
+            </div>
+          </div>
+
+          <!-- Security & App Lock -->
+          <div class="card settings-card">
+            <h3 class="card-title">Security & App Lock</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">PIN App Lock (4-digit)</div>
+                <div class="setting-desc" id="appLockStatusText">Off — app eka open karanna PIN ona naha</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleAppLock" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="btn-pair" id="appLockActions" style="display:none;">
+              <button class="btn-outline-sm" id="btnChangePin">Change PIN</button>
+              <button class="btn-primary-sm" id="btnLockNow">🔒 Lock Now</button>
+            </div>
+          </div>
+
+          <!-- Data Backup -->
+          <div class="card settings-card">
+            <h3 class="card-title">Data Backup & Restore</h3>
+            <p class="setting-desc">Okkoma transactions, custom categories & settings backup file ekakata save karala passe aye upload karanna puluwan.</p>
+            <button class="btn-primary-sm" style="width:100%; padding:10px;" id="btnBackupJson">⬇ Download Backup (JSON)</button>
+            <button class="btn-outline-full" id="btnRestoreJson">⬆ Restore Backup (Upload JSON)</button>
+            <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+            <button class="btn-outline-full" id="btnExportCsv">📄 Export CSV (Excel)</button>
+            <button class="btn-danger-full" id="btnClearAll">🗑 Clear All Transactions</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Floating Action Button -->
+      <button class="fab" id="fabAdd" aria-label="Add Transaction">+</button>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav bottom-nav-4">
+        <button class="nav-item active" data-tab="home">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+          </span>
+          <span class="nav-label">Home</span>
+        </button>
+        <button class="nav-item" data-tab="history">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+          </span>
+          <span class="nav-label">History</span>
+        </button>
+        <button class="nav-item" data-tab="loans">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+          </span>
+          <span class="nav-label">Naya</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Snackbar Toast -->
+      <div class="snackbar" id="snackbar"></div>
+
+      <!-- Modal Backdrop -->
+      <div class="modal-overlay" id="modalOverlay">
+        <!-- Add / Edit Transaction Modal -->
+        <div class="modal-card" id="txModal" style="display:none;">
+          <div class="modal-header">
+            <h3 id="txModalTitle">Add Transaction</h3>
+            <button class="icon-btn danger-text" id="btnDeleteTx" style="display:none;" title="Delete">🗑</button>
+          </div>
+
+          <div class="type-toggle-row">
+            <button class="type-chip" id="chipIncome" data-type="INCOME">Income (Adayama)</button>
+            <button class="type-chip active-expense" id="chipExpense" data-type="EXPENSE">Expense (Viyadama)</button>
+          </div>
+
+          <div class="field-group">
+            <label for="inputAmount">Amount (Rs. / LKR)</label>
+            <input type="number" id="inputAmount" step="0.01" min="0" placeholder="e.g. 2500" />
+          </div>
+
+          <div class="field-group">
+            <label>Category</label>
+            <div class="chip-row modal-cats" id="modalCategories"></div>
+            <div class="custom-cat-row" id="customCatRow" style="display:none;">
+              <input type="text" id="inputCustomCat" placeholder="Aluth category ekak liyanna..." maxlength="24" />
+              <button type="button" class="btn-primary-sm" id="btnAddCustomCat">Add</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="inputNote">Note / Visthara (optional)</label>
+            <input type="text" id="inputNote" placeholder="e.g. Keells shopping, Salary..." />
+          </div>
+
+          <div class="raw-sms-box" id="rawSmsBox" style="display:none;">
+            <div class="raw-sms-label">Original SMS (<span id="rawSmsSender">Bank</span>)</div>
+            <div class="raw-sms-text" id="rawSmsText"></div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn-text" data-close-modal>Cancel</button>
+            <button class="btn-primary-sm" id="btnSaveTx">Save</button>
+          </div>
+        </div>
+
+        <!-- Test / Paste SMS Modal -->
+        <div class="modal-card" id="smsModal" style="display:none;">
+          <div class="modal-header">
+            <h3>People's Bank SMS Parser</h3>
+          </div>
+          <p class="modal-hint">Real People's Bank SMS ekak paste karala test karanna & auto-add karanna:</p>
+
+          <div class="chip-row sample-sms-chips">
+            <button class="chip" id="sampleCreditBtn">Sample Credit</button>
+            <button class="chip" id="sampleAtmBtn">Sample ATM</button>
+            <button class="chip" id="samplePosBtn">Sample POS</button>
+          </div>
+
+          <div class="field-group">
+            <label for="smsInputSender">Sender ID</label>
+            <input type="text" id="smsInputSender" value="PEOPLES" />
+          </div>
+
+          <div class="field-group">
+            <label for="smsInputBody">Bank SMS Message</label>
+            <textarea id="smsInputBody" rows="4">Your A/C XXXXX1234 has been credited with LKR 25,000.00 on 26/12/2026. Avail Bal: LKR 75,450.00</textarea>
+          </div>
+
+          <div class="parse-preview" id="smsParsePreview"></div>
+
+          <div class="modal-actions">
+            <button class="btn-text" data-close-modal>Close</button>
+            <button class="btn-primary-sm" id="btnAddParsedSms">Add Transaction</button>
+          </div>
+        </div>
+
+        <!-- Opening Balance Modal -->
+        <div class="modal-card" id="openingModal" style="display:none;">
+          <div class="modal-header">
+            <h3>Set Opening Balance</h3>
+          </div>
+          <div class="field-group">
+            <label for="inputOpening">Starting balance (LKR)</label>
+            <input type="number" id="inputOpening" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="modal-actions">
+            <button class="btn-text" data-close-modal>Cancel</button>
+            <button class="btn-primary-sm" id="btnSaveOpening">Save</button>
+          </div>
+        </div>
+
+        <!-- Senders Modal -->
+        <div class="modal-card" id="sendersModal" style="display:none;">
+          <div class="modal-header">
+            <h3>Bank SMS Sender IDs</h3>
+          </div>
+          <p class="modal-hint">Comma walin separate karanna (e.g. PEOPLES,PB,PBL,PBANK)</p>
+          <div class="field-group">
+            <label for="inputSenders">Sender IDs</label>
+            <input type="text" id="inputSenders" />
+          </div>
+          <div class="modal-actions">
+            <button class="btn-text" data-close-modal>Cancel</button>
+            <button class="btn-primary-sm" id="btnSaveSenders">Save</button>
+          </div>
+        </div>
+        <!-- Add / Edit Loan Modal -->
+        <div class="modal-card" id="loanModal" style="display:none;">
+          <div class="modal-header">
+            <h3 id="loanModalTitle">Add Naya (Loan)</h3>
+            <button class="icon-btn danger-text" id="btnDeleteLoan" style="display:none;" title="Delete">🗑</button>
+          </div>
+
+          <div class="type-toggle-row">
+            <button type="button" class="type-chip active-loan" id="chipLoanGiven">Naya Dunna (Given)</button>
+            <button type="button" class="type-chip" id="chipLoanBorrowed">Gaththa (Borrowed)</button>
+          </div>
+
+          <div class="field-group">
+            <label for="inputLoanPerson">Person Name (Kageda?)</label>
+            <input type="text" id="inputLoanPerson" placeholder="e.g. Kasun, Nimal, Amma..." />
+          </div>
+
+          <div class="field-group">
+            <label for="inputLoanAmount">Amount (Rs. / LKR)</label>
+            <input type="number" id="inputLoanAmount" step="0.01" min="0" placeholder="e.g. 5000" />
+          </div>
+
+          <div class="field-group">
+            <label for="inputLoanDue">Due Date (Aapahu dena dinaya — optional)</label>
+            <input type="date" id="inputLoanDue" />
+          </div>
+
+          <div class="field-group">
+            <label for="inputLoanNote">Note / Visthara (optional)</label>
+            <input type="text" id="inputLoanNote" placeholder="e.g. Phone repair walata..." />
+          </div>
+
+          <label class="checkbox-row" id="loanSyncTxWrap">
+            <input type="checkbox" id="chkLoanAddTx" />
+            <span id="loanSyncTxLabel">Dan bank balance eken adu karanna (Parana naya nam untick karala thiyanna)</span>
+          </label>
+
+          <div class="modal-actions">
+            <button class="btn-text" data-close-modal>Cancel</button>
+            <button class="btn-primary-sm" id="btnSaveLoan">Save</button>
+          </div>
+        </div>
+
+        <!-- Loan Repayment Modal -->
+        <div class="modal-card" id="repayModal" style="display:none;">
+          <div class="modal-header">
+            <h3 id="repayModalTitle">Record Payment</h3>
+          </div>
+          <p class="modal-hint" id="repayModalHint">Remaining: Rs. 0.00</p>
+          <div class="field-group">
+            <label for="inputRepayAmount">Amount (Rs. / LKR)</label>
+            <input type="number" id="inputRepayAmount" step="0.01" min="0" />
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkRepayAddTx" checked />
+            <span id="repaySyncTxLabel">Wallet balance ekata auto add karanna (Income)</span>
+          </label>
+          <div class="modal-actions">
+            <button class="btn-text" data-close-modal>Cancel</button>
+            <button class="btn-primary-sm" id="btnSaveRepay">Confirm</button>
+          </div>
+        </div>
+
+        <!-- Set / Change PIN Modal -->
+        <div class="modal-card" id="pinModal" style="display:none;">
+          <div class="modal-header">
+            <h3 id="pinModalTitle">Set 4-Digit PIN</h3>
+          </div>
+          <p class="modal-hint" id="pinModalHint">App eka lock karanna ilakkam 4ka PIN ekak danna.</p>
+          <div class="field-group">
+            <label for="inputNewPin">New PIN (4 digits)</label>
+            <input type="password" id="inputNewPin" inputmode="numeric" maxlength="4" placeholder="••••" />
+          </div>
+          <div class="field-group">
+            <label for="inputConfirmPin">Confirm PIN</label>
+            <input type="password" id="inputConfirmPin" inputmode="numeric" maxlength="4" placeholder="••••" />
+          </div>
+          <div class="modal-actions">
+            <button class="btn-text" data-close-modal>Cancel</button>
+            <button class="btn-primary-sm" id="btnSavePin">Save PIN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Screen App Lock Overlay -->
+      <div class="lock-overlay" id="lockOverlay">
+        <div class="lock-icon-badge">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2 class="lock-title">PB Wallet Locked</h2>
+        <p class="lock-subtitle" id="lockMessage">4-digit PIN eka enter karanna</p>
+        <div class="pin-dots" id="pinDots">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="pin-keypad" id="pinKeypad">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" class="key-empty" disabled></button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="back" aria-label="Backspace">⌫</button>
+        </div>
+      </div>
+
+      <!-- Home Indicator Bar (desktop preview) -->
+      <div class="home-indicator-wrap">
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

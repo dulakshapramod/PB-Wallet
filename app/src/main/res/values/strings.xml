@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PB Wallet</string>
+    <string name="notification_channel_name">Bank Alerts</string>
+    <string name="notification_channel_desc">Notifications when a People\'s Bank SMS transaction is added automatically</string>
+</resources>

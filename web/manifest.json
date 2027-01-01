@@ -1,0 +1,9 @@
+{
+  "name": "PB Wallet",
+  "short_name": "PB Wallet",
+  "description": "People's Bank Income & Expense Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0E6B4F",
+  "theme_color": "#0E6B4F"
+}
